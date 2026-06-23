@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>lu's Kitchen 🍳</title>
+    <style>
+        @font-face { font-family: 'EnglishFont'; src: url('english.ttf') format('truetype'); }
+        @font-face { font-family: 'ChineseFont'; src: url('chinese.ttf') format('truetype'); }
+
+        * { box-sizing: border-box; }
+        body { background-color: #faf6f0; color: #4A4A4A; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .app-container { display: flex; width: 1050px; height: 88vh; background: #ffffff; border-radius: 24px; border: 4px solid #D4C6A5; overflow: hidden; }
+
+        .sidebar { width: 30%; background: #F4F1EA; padding: 20px; border-right: 3px dashed #D4C6A5; display: flex; flex-direction: column; gap: 10px; }
+        .sidebar h2 { font-family: 'EnglishFont', sans-serif; color: #7A8F66; text-align: center; border-bottom: 2px dashed #9CAF88; padding-bottom: 10px; margin-bottom: 10px; }
+        
+        .day-btn { background: #ffffff; color: #4A4A4A; border: 2px solid #D4C6A5; padding: 12px; border-radius: 12px; cursor: pointer; text-align: left; font-family: 'EnglishFont', sans-serif; transition: all 0.2s ease; box-shadow: 2px 3px 0px #D4C6A5; }
+        .day-btn:active { background: #e6e2d8 !important; transform: scale(0.96) translateY(2px); box-shadow: 0px 0px 0px #D4C6A5 !important; }
+        .morandi-btn { background: #9CAF88; color: white; border: none; text-align: center; }
+        .morandi-btn:active { background: #7A8F66 !important; }
+        .random-btn { margin-top: auto; background: #B48E6E; color: white; border: none; text-align: center; font-weight: bold; }
+        .random-btn:active { background: #96765b !important; }
+
+        .main-content { width: 70%; padding: 30px; display: flex; flex-direction: column; align-items: center; font-family: 'ChineseFont', sans-serif; }
+        #recipe-name { font-size: 2rem; margin: 20px 0; }
+        .sticker-img { max-width: 280px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: 0.4s; cursor: pointer; }
+        .sticker-img.expanded { transform: scale(1.4); z-index: 10; border-radius: 10px; }
+        .clickable-item { display: inline-block; background: #FFF; border: 2px solid #D4C6A5; padding: 8px 16px; border-radius: 15px; margin: 5px; cursor: pointer; transition: 0.2s; }
+        .clickable-item:active { background: #D4C6A5; color: white; transform: scale(0.9); }
+        #recipe-details { width: 80%; margin-top: 20px; padding: 15px; background: #faf8f5; border-radius: 15px; font-size: 0.95rem; color: #666; border: 1px solid #EAE0C9; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar">
+        <h2>📆 lu's Kitchen</h2>
+        <button class="day-btn" onclick="showDay('奶油培根意面', '1.jpg', ['烤地瓜'], '做法: 奶油、培根、意面...')">Monday</button>
+        <button class="day-btn" onclick="showDay('番茄牛腩', '2.jpg', [], '做法: 番茄、牛腩...')">Tuesday</button>
+        <button class="day-btn" onclick="showDay('海鲜烩饭', '3.jpg', [], '做法: 海鲜、烩饭...')">Wednesday</button>
+        <button class="day-btn" onclick="showDay('炸酱面', '6.jpg', [], '做法: 炸酱、面条...')">Thursday</button>
+        <button class="day-btn" onclick="showDay('牛排土豆', '12.jpg', [], '做法: 牛排、土豆...')">Friday</button>
+        <button class="day-btn" onclick="showDay('打抛饭', '4.jpg', [], '做法: 肉末、打抛叶...')">Saturday</button>
+        <button class="day-btn" onclick="showDay('罗宋汤', '7.jpg', [], '做法: 蔬菜、牛肉...')">Sunday</button>
+        <button class="day-btn morandi-btn" onclick="showDay('油泼面', '5.jpg', [], '做法: 面条、辣椒、热油...')">🍛 Others</button>
+        <button class="day-btn morandi-btn" onclick="showDay('甜品/饮料', '10.jpg', ['蛋糕卷', '泰式奶茶'], '制作甜品...')">🍰 Desserts</button>
+        <button class="day-btn random-btn" onclick="triggerRandom()">🎁 Random Pick</button>
+    </div>
+
+    <div class="main-content">
+        <h1 id="recipe-name">欢迎点餐</h1>
+        <img id="food-img" class="sticker-img" src="1.jpg" alt="food" onclick="this.classList.toggle('expanded')">
+        <div class="sub-selection" id="sub-container"></div>
+        <div id="recipe-details">请点击菜单查看详情...</div>
+    </div>
+</div>
+
+<script>
+    // 定义完整菜单数据，包括图片和食谱
+    const fullMenu = {
+        '奶油培根意面': {img: '1.jpg', recipe: '经典奶油与培根的浓郁口感。'},
+        '烤地瓜': {img: '8.jpg', recipe: '香甜软糯的烤地瓜。'},
+        '蛋糕卷': {img: '9.jpg', recipe: '松软的奶油蛋糕卷。'},
+        '泰式奶茶': {img: '11.jpg', recipe: '浓郁泰式风情，甜而不腻。'},
+        '番茄牛腩': {img: '2.jpg', recipe: '番茄与牛腩的绝配。'},
+        '海鲜烩饭': {img: '3.jpg', recipe: '海鲜鲜甜尽在其中。'},
+        '炸酱面': {img: '6.jpg', recipe: '家常炸酱风味。'},
+        '牛排土豆': {img: '12.jpg', recipe: '香煎牛排配酥脆土豆。'},
+        '打抛饭': {img: '4.jpg', recipe: '酸辣刺激开胃。'},
+        '罗宋汤': {img: '7.jpg', recipe: '暖心暖胃蔬菜汤。'},
+        '油泼面': {img: '5.jpg', recipe: '热油激发出无限香气。'}
+    };
+
+    function showDay(name, img, subs, recipe) {
+        document.getElementById('recipe-name').innerText = name;
+        document.getElementById('food-img').src = img;
+        document.getElementById('recipe-details').innerText = recipe || "暂无食谱";
+        
+        const subContainer = document.getElementById('sub-container');
+        subContainer.innerHTML = subs.length ? `<h4 style="margin:15px 0;">还可以选:)</h4>` : '';
+        subs.forEach(s => {
+            const btn = document.createElement('div');
+            btn.className = 'clickable-item';
+            btn.innerText = s;
+            // 点击副选单直接切换该食物
+            btn.onclick = () => {
+                const item = fullMenu[s];
+                if(item) showDay(s, item.img, [], item.recipe);
+            };
+            subContainer.appendChild(btn);
+        });
+    }
+
+    function triggerRandom() {
+        const keys = Object.keys(fullMenu);
+        const randomKey = keys[Math.floor(Math.random() * keys.length)];
+        const item = fullMenu[randomKey];
+        showDay(randomKey, item.img, [], item.recipe);
+    }
+</script>
+</body>
+</html>
